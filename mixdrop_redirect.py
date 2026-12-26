@@ -4,7 +4,7 @@ from aiohttp import web
 from config import STREAM_MODE
 from database import mixdrop_db as db
 from utils import mixdrop
-from web.streamtape_redirect import _is_browser, _guess_type
+from web.media_helpers import is_browser as _is_browser, guess_video_type as _guess_type
 
 
 async def _resolve(file_id):
