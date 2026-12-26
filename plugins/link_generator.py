@@ -46,18 +46,14 @@ async def link_generator_handler(client, message):
 
         keyboard = _keyboard(stored_message.id)
 
-        # Send the same original media back to the user, with the browser link
-        # displayed as an inline button directly underneath it.
+        # Return the original media with the browser-download button underneath.
         await message.copy(
             chat_id=message.chat.id,
             reply_markup=keyboard,
         )
 
-        await status.edit_text(
-            "✅ <b>Your original file is ready!</b>\n\n"
-            "Use the <b>Download in Browser</b> button below the returned file "
-            "to download it in Chrome or another browser."
-        )
+        # Remove the temporary processing message; no extra success message is needed.
+        await status.delete()
 
     except Exception as e:
         await status.edit_text(f"<b>Error:</b> <code>{str(e)}</code>")
