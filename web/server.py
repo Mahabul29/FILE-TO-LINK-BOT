@@ -2,7 +2,6 @@ import logging
 from aiohttp import web
 from config import PORT
 from web.dl import download_handler
-from web.streamtape_redirect import stable_redirect, stable_info, stable_video
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -17,14 +16,8 @@ async def web_server(bot_client):
     app["bot_client"] = bot_client
 
     app.router.add_get("/", _alive)
-    # Only used by Streamtape to pull the file from Telegram (remote upload)
-    app.router.add_get("/dl/{file_id}", download_handler)
-    # Your permanent links -> Streamtape
-    app.router.add_get("/s/{file_id}", stable_redirect)
-    app.router.add_get("/se/{file_id}", stable_redirect)
-    app.router.add_get("/sinfo/{file_id}", stable_info)
-    app.router.add_get("/sv/{file_id}", stable_video)
-    app.router.add_get("/sv/{file_id}/{filename:.*}", stable_video)
+    # Browser download directly from the original Telegram file in BIN_CHANNEL.
+    app.router.add_route("*", "/dl/{file_id}", download_handler)
 
     runner = web.AppRunner(app)
     await runner.setup()
@@ -32,4 +25,3 @@ async def web_server(bot_client):
     await site.start()
     logger.info(f"✅ Web server started on port {PORT}")
     return runner
-
